@@ -1,8 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /eso-admin-7fk29c
-Disallow: /eso-admin-7fk29c.html
 
 # AI search crawlers (explicitly allowed)
 User-agent: GPTBot

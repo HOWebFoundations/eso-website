@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex"><!-- STAGING ONLY — remove this line at launch on the real domain -->
   <title>ESO | Auditors & Consultants in Lebanon</title>
   <meta name="description" content="ESO Auditors & Consultants: Big 4 caliber audit, tax, accounting and advisory for enterprises in Lebanon and the MENA region. Trusted since 2001.">
   <link rel="canonical" href="https://eso-website.vercel.app/">
@@ -97,7 +96,7 @@
         <li><a href="/industries" class="nav-router" data-i18n="nav_clients">Our Clients</a></li>
 
         <li class="nav-dropdown">
-          <a href="javascript:void(0)" class="nav-dropbtn"><span data-i18n="nav_lebanon_insights">Lebanon Insights</span> <span style="font-size: 0.7em; margin-left: 3px;">▼</span></a>
+          <a role="button" tabindex="0" aria-haspopup="true" class="nav-dropbtn"><span data-i18n="nav_lebanon_insights">Lebanon Insights</span> <span style="font-size: 0.7em; margin-left: 3px;">▼</span></a>
           <ul class="dropdown-content">
             <li><a href="/lebanon-market-guide" class="nav-router" data-i18n="nav_market_guide">Market Guide</a></li>
             <li><a href="/ministry-of-finance-decrees" class="nav-router" data-i18n="nav_mof_decrees">MoF Decrees</a></li>
@@ -416,7 +415,7 @@
           <p data-i18n="fb_unforgiving">The F&B industry is notoriously unforgiving.</p>
           <hr style="border: 0; height: 1px; background: var(--eso-silver-dark); margin: 50px 0;">
           <h3 style="font-size: 1.8rem; margin-bottom: 25px; color: var(--eso-navy);" data-i18n="fb_specialized_caps">Our Specialized F&B Capabilities</h3>
-          <div class="fb-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 50px;">
+          <div class="fb-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 40px; margin-bottom: 50px;">
             <div class="fb-service-block">
               <img data-img-key="fb_inventory" src="/images/stock/photo-1556742049-0cfed4f6a45d.jpg" alt="Inventory Management" class="fb-img-element" style="width:100%; border-radius: 8px; margin-bottom: 15px;">
               <div class="fb-service-content">
@@ -453,7 +452,7 @@
 
           <hr style="border: 0; height: 1px; background: var(--eso-silver-dark); margin: 50px 0;">
           <h3 style="font-size: 1.8rem; margin-bottom: 25px; color: var(--eso-navy);" data-i18n="fb_approach_title">How We Work With F&B Groups</h3>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 20px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 25px; margin-bottom: 20px;">
             <div style="background:#fff; padding:25px; border-radius:8px; border-top:3px solid var(--eso-accent);">
               <h4 style="margin:0 0 10px; color:var(--eso-navy);" data-i18n="fb_step1_t">1. Prime-Cost Diagnostic</h4>
               <p style="margin:0; font-size:0.98rem; line-height:1.6; color:var(--eso-text-dark);" data-i18n="fb_step1_d">We baseline your food, beverage and labor costs against revenue, channel by channel, to expose exactly where margin is leaking.</p>
@@ -834,49 +833,9 @@
         <div class="container reveal" style="max-width: 900px;">
           <div style="background: #fff; padding: 40px; border-radius: 8px; border: 1px solid var(--eso-silver-dark); box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
             <h3 style="margin-bottom: 25px; border-bottom: 2px solid var(--eso-navy); padding-bottom: 10px; color: var(--eso-navy); font-size: 1.5rem;" data-i18n="mof_official_decrees">Official Decrees (Kararat)</h3>
-            <!-- This list is populated live from the PHP backend when DECREES_API is set in script.js.
-                 The static items below are a fallback shown until the backend is connected. -->
-            <div id="decrees-list">
-            <div class="pdf-item" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #f1f5f9;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <span style="font-size: 28px;">📄</span>
-                    <div>
-                        <h4 style="margin: 0 0 5px 0; color: var(--eso-navy); font-size: 1.15rem;">Karar No. 456/1 <span data-i18n="mof_vat_ext">- VAT Deadline Extension</span></h4>
-                        <span style="color: var(--eso-text-muted); font-size: 0.85rem;"><span data-i18n="published_label">Published:</span> March 20, 2026</span>
-                    </div>
-                </div>
-                <a href="javascript:void(0)" class="btn btn-outline-dark view-pdf-btn" data-pdf="karar-456.pdf" style="padding: 10px 20px; font-size: 0.8rem; border-color: var(--eso-silver-dark);" data-i18n="mof_open_decree">Open Decree</a>
-            </div>
-            <div class="pdf-item" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #f1f5f9;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <span style="font-size: 28px;">📄</span>
-                    <div>
-                        <h4 style="margin: 0 0 5px 0; color: var(--eso-navy); font-size: 1.15rem;">Karar No. 312/1 <span data-i18n="mof_corp_tax">- Corporate Tax Bracket Updates</span></h4>
-                        <span style="color: var(--eso-text-muted); font-size: 0.85rem;"><span data-i18n="published_label">Published:</span> February 15, 2026</span>
-                    </div>
-                </div>
-                <a href="javascript:void(0)" class="btn btn-outline-dark view-pdf-btn" data-pdf="karar-312.pdf" style="padding: 10px 20px; font-size: 0.8rem; border-color: var(--eso-silver-dark);" data-i18n="mof_open_decree">Open Decree</a>
-            </div>
-            <div class="pdf-item" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #f1f5f9;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <span style="font-size: 28px;">📄</span>
-                    <div>
-                        <h4 style="margin: 0 0 5px 0; color: var(--eso-navy); font-size: 1.15rem;">Karar No. 129/1 <span data-i18n="mof_nssf_caps">- NSSF Contribution Caps</span></h4>
-                        <span style="color: var(--eso-text-muted); font-size: 0.85rem;"><span data-i18n="published_label">Published:</span> January 10, 2026</span>
-                    </div>
-                </div>
-                <a href="javascript:void(0)" class="btn btn-outline-dark view-pdf-btn" data-pdf="karar-129.pdf" style="padding: 10px 20px; font-size: 0.8rem; border-color: var(--eso-silver-dark);" data-i18n="mof_open_decree">Open Decree</a>
-            </div>
-            <div class="pdf-item" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <span style="font-size: 28px;">📄</span>
-                    <div>
-                        <h4 style="margin: 0 0 5px 0; color: var(--eso-navy); font-size: 1.15rem;">Karar No. 89/1 <span data-i18n="mof_built_prop">- Built Property Tax Valuation</span></h4>
-                        <span style="color: var(--eso-text-muted); font-size: 0.85rem;"><span data-i18n="published_label">Published:</span> November 22, 2025</span>
-                    </div>
-                </div>
-                <a href="javascript:void(0)" class="btn btn-outline-dark view-pdf-btn" data-pdf="karar-89.pdf" style="padding: 10px 20px; font-size: 0.8rem; border-color: var(--eso-silver-dark);" data-i18n="mof_open_decree">Open Decree</a>
-            </div>
+            <!-- Filled from the decrees published in the admin (build + static-site.js) -->
+            <div id="decrees-list" data-i18n-msgs="mof_empty mof_open_decree published_label">
+              <p class="decrees-empty" data-i18n="mof_empty">No documents published yet. Contact us if you are looking for a specific law or decree.</p>
             </div><!-- /#decrees-list -->
           </div>
         </div>
@@ -1081,7 +1040,7 @@
       </div>
     </section>
 
-    <section id="article-page" class="page-view study-view bg-silver">
+    <section id="article-page" class="page-view study-view bg-silver" data-i18n-msgs="news_article_missing">
       <div data-img-key="img_019" class="study-header" style="background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.9)), url('/images/nejmeh-square-beirut.jpg') center/cover;">
         <div class="container text-center reveal">
           <div class="breadcrumbs"><a href="/" class="nav-router" data-i18n="nav_home">Home</a> <span>&rarr;</span> <a href="/insights" class="nav-router" data-i18n="nav_news">News</a> <span>&rarr;</span> <span class="current" id="article-crumb"></span></div>
@@ -1863,22 +1822,22 @@
             <div class="service-card dark-card">
               <h3 style="color: var(--eso-accent) !important;" data-i18n="role_senior_auditor">Senior Auditor</h3>
               <p data-i18n="careers_desc_senior">Full-time role for experienced professionals with 3+ years in public accounting and assurance.</p>
-              <a href="javascript:void(0)" class="btn btn-primary apply-btn" data-role="senior-auditor" data-i18n="apply_below">Apply Below</a>
+              <a href="#apply-form" class="btn btn-primary apply-btn" data-role="senior-auditor" data-i18n="apply_below">Apply Below</a>
             </div>
             <div class="service-card dark-card">
               <h3 style="color: var(--eso-accent) !important;" data-i18n="role_junior_auditor">Junior Auditor</h3>
               <p data-i18n="careers_desc_junior">Entry-level role for recent graduates beginning a career in audit and assurance, working closely with senior staff.</p>
-              <a href="javascript:void(0)" class="btn btn-primary apply-btn" data-role="junior-auditor" data-i18n="apply_below">Apply Below</a>
+              <a href="#apply-form" class="btn btn-primary apply-btn" data-role="junior-auditor" data-i18n="apply_below">Apply Below</a>
             </div>
             <div class="service-card dark-card">
               <h3 style="color: var(--eso-accent) !important;" data-i18n="role_accountant">Accountant</h3>
               <p data-i18n="careers_desc_accountant">Role focused on bookkeeping, financial reporting, and month-end close for a portfolio of clients.</p>
-              <a href="javascript:void(0)" class="btn btn-primary apply-btn" data-role="accountant" data-i18n="apply_below">Apply Below</a>
+              <a href="#apply-form" class="btn btn-primary apply-btn" data-role="accountant" data-i18n="apply_below">Apply Below</a>
             </div>
             <div class="service-card dark-card">
               <h3 style="color: var(--eso-accent) !important;" data-i18n="opt_summer_intern">Summer Internship</h3>
               <p data-i18n="careers_desc_intern">A rigorous 3-month program for university students looking for hands-on corporate finance experience.</p>
-              <a href="javascript:void(0)" class="btn btn-primary apply-btn" data-role="internship" data-i18n="apply_below">Apply Below</a>
+              <a href="#apply-form" class="btn btn-primary apply-btn" data-role="internship" data-i18n="apply_below">Apply Below</a>
             </div>
           </div>
 
@@ -1894,7 +1853,7 @@
                 <input type="hidden" name="_subject" value="New Job Application Received">
                 <input type="hidden" name="_captcha" value="false">
                 <input type="hidden" name="_template" value="table">
-                <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
+                <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap-field">
                 <div class="form-status careers-status" role="status" data-i18n="careers_sent_thanks" style="display:none; padding:14px 16px; border-radius:6px; margin-bottom:18px; font-size:0.95rem; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">Thank you, your application has been received. We will be in touch.</div>
                 <input type="text" name="Applicant Name" data-i18n-placeholder="placeholder_full_name" placeholder="Full Name" class="career-input" required>
                 <input type="email" name="Email" data-i18n-placeholder="placeholder_email" placeholder="Email Address" class="career-input" required>
@@ -1967,9 +1926,9 @@
 
             <div class="contact-form" style="background: #fff; padding: 50px; border-radius: 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.08);">
               <h3 style="margin-bottom: 25px; font-size: 1.8rem; color: var(--eso-navy);" data-i18n="portal_send_msg">Send a Direct Message</h3>
-              <form class="js-contact-form" novalidate>
-                <div class="form-status" style="display:none; padding:13px 16px; border-radius:4px; margin-bottom:18px; font-size:0.95rem;"></div>
-                <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
+              <form class="js-contact-form" novalidate data-i18n-msgs="portal_form_missing portal_form_sending portal_form_sent portal_form_failed">
+                <div class="form-status" role="status" style="display:none; padding:13px 16px; border-radius:4px; margin-bottom:18px; font-size:0.95rem;"></div>
+                <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap-field">
                 <input type="text" name="Name" data-i18n-placeholder="placeholder_full_name" placeholder="Full Name" required style="padding: 16px; margin-bottom: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; width: 100%; font-family: 'Inter', sans-serif;">
                 <input type="email" name="Email" data-i18n-placeholder="placeholder_corp_email" placeholder="Corporate email" required style="padding: 16px; margin-bottom: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; width: 100%; font-family: 'Inter', sans-serif;">
                 <input type="text" name="Subject" data-i18n-placeholder="placeholder_subject" placeholder="Subject / Inquiry Type" required style="padding: 16px; margin-bottom: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; width: 100%; font-family: 'Inter', sans-serif;">
@@ -2006,7 +1965,7 @@
             <li><a href="/services" class="nav-router" data-i18n="nav_services">Services</a></li>
             <li><a href="/industries" class="nav-router" data-i18n="nav_clients">Our Clients</a></li>
             <li class="nav-dropdown footer-dropdown-wrapper">
-              <a href="javascript:void(0)" class="nav-dropbtn" style="padding: 0; color: var(--eso-text-muted);"><span data-i18n="nav_lebanon_insights">Lebanon Insights</span> <span style="font-size: 0.7em; margin-left: 3px;">▼</span></a>
+              <a role="button" tabindex="0" aria-haspopup="true" class="nav-dropbtn" style="padding: 0; color: var(--eso-text-muted);"><span data-i18n="nav_lebanon_insights">Lebanon Insights</span> <span style="font-size: 0.7em; margin-left: 3px;">▼</span></a>
               <ul class="dropdown-content footer-dropdown">
                 <li style="margin-bottom: 0;"><a href="/lebanon-market-guide" class="nav-router" style="color: var(--eso-silver-light);" data-i18n="nav_market_guide">Market Guide</a></li>
                 <li style="margin-bottom: 0;"><a href="/ministry-of-finance-decrees" class="nav-router" style="color: var(--eso-silver-light);" data-i18n="nav_mof_decrees">MoF Decrees</a></li>
@@ -2029,9 +1988,9 @@
     </div>
   </footer>
 
-  <div id="pdf-modal" class="pdf-modal">
+  <div id="pdf-modal" class="pdf-modal" role="dialog" aria-modal="true" aria-label="PDF">
     <div class="pdf-modal-content">
-      <span class="close-modal">×</span>
+      <button type="button" class="close-modal" aria-label="Close">×</button>
       <div id="iframe-container" style="width: 100%; height: 100%;"></div>
     </div>
   </div>

@@ -100,7 +100,7 @@
       <input type="text" id="description" placeholder="e.g. VAT deadline extension">
       <label for="date">Publication date</label>
       <input type="date" id="date">
-      <label for="pdf">PDF file * (max 25 MB)</label>
+      <label for="pdf">PDF file * (max 50 MB)</label>
       <input type="file" id="pdf" accept="application/pdf,.pdf">
       <div class="preview">On the website: <span id="preview">Decree #3402, VAT deadline extension - Ministry of Finance</span></div>
       <div style="margin-top:22px;"><button class="btn btn-primary" id="upload-btn">Upload &amp; Publish</button></div>
@@ -268,7 +268,7 @@
     <div class="card">
       <h2>Website pictures</h2>
       <div id="img-msg" class="msg"></div>
-      <p class="hint" style="margin-bottom:12px;">Replace any picture on the site. Choose a new image (JPG, PNG or WebP, up to 8 MB) and it uploads straight away, then click <strong>Save pictures</strong> to publish. Team member photos are managed in the section above.</p>
+      <p class="hint" style="margin-bottom:12px;">Replace any picture on the site. Choose a new image (JPG, PNG or WebP, any size) and it uploads straight away, then click <strong>Save pictures</strong> to publish. Team member photos are managed in the section above.</p>
       <div id="img-list"><div class="empty">Loading…</div></div>
       <input type="file" id="img-file" accept="image/*" style="display:none;">
       <div style="margin-top:22px;"><button class="btn btn-primary" id="img-save-btn">Save pictures</button></div>
@@ -292,7 +292,6 @@
 <script src="/translations.js"></script>
 <script>
 const API_ADMIN = '/api/admin';
-const API_UPLOAD = '/api/upload';
 const API_LIST = '/api/decrees';
 const API_LIST_ART = '/api/articles';
 
@@ -313,7 +312,22 @@ function updatePreview() {
   $('preview').textContent = formatEntry($('type').value, $('number').value.trim(), $('description').value.trim(), $('origin').value.trim());
 }
 
+// Saved website content. If it cannot be loaded the forms below would show the built-in
+// defaults, and saving them would wipe what is really stored, so saving is blocked.
+let contentUnavailable = false;
+async function getContent() {
+  const r = await fetch('/api/content', { cache:'no-store' }).catch(() => null);
+  if (!r || !r.ok) {
+    contentUnavailable = true;
+    $('msg').textContent = 'Your saved content could not be loaded. Nothing is lost, but please refresh this page before changing anything.';
+    $('msg').className = 'msg err';
+    throw new Error('content unavailable');
+  }
+  return r.json();
+}
+
 async function postAdmin(payload) {
+  if (payload.action === 'save-content' && contentUnavailable) return { status: 0, data: { error: 'please refresh the page first' } };
   const r = await fetch(API_ADMIN, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
   return { status: r.status, data: await r.json().catch(() => ({})) };
 }
@@ -321,7 +335,7 @@ async function postAdmin(payload) {
 async function loadList() {
   const listEl = $('list');
   try {
-    const r = await fetch(API_LIST, { cache:'no-store' });
+    const r = await fetch(API_LIST, { cache:'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const items = await r.json();
     $('count').textContent = items.length;
     if (!items.length) { listEl.innerHTML = '<div class="empty">Nothing published yet. Add your first entry above.</div>'; return; }
@@ -357,24 +371,23 @@ async function upload() {
   const file = $('pdf').files[0];
   if (!description) { flash($('msg'), 'Please enter a description.', 'err'); return; }
   if (!file) { flash($('msg'), 'Please choose a PDF file.', 'err'); return; }
+  if (file.size > 50 * 1024 * 1024) { flash($('msg'), 'This PDF is over 50 MB. Please choose a smaller one.', 'err'); return; }
   const btn = $('upload-btn'); btn.disabled = true; btn.textContent = 'Uploading…';
-  const fd = new FormData();
-  fd.append('type', $('type').value);
-  fd.append('number', $('number').value.trim());
-  fd.append('origin', $('origin').value.trim());
-  fd.append('description', description);
-  fd.append('date', $('date').value);
-  fd.append('pdf', file);
   try {
-    const r = await fetch(API_UPLOAD, { method:'POST', body: fd });
-    const data = await r.json().catch(() => ({}));
-    if (r.status === 200) {
+    // The PDF goes straight to storage (large scans would be refused on the way through the site), then its details are saved.
+    const signed = await postAdmin({ action:'sign-pdf' });
+    if (signed.status === 401) { show('login'); return; }
+    if (signed.status !== 200) throw new Error(signed.data.error || signed.status);
+    const put = await fetch(signed.data.uploadUrl, { method:'PUT', headers:{ 'Content-Type':'application/pdf' }, body: file });
+    if (!put.ok) throw new Error('the file could not be stored (' + put.status + ')');
+    const { status, data } = await postAdmin({ action:'publish-decree', id: signed.data.id, type: $('type').value, number: $('number').value.trim(), origin: $('origin').value.trim(), description, date: $('date').value });
+    if (status === 200) {
       flash($('msg'), 'Published.', 'ok');
       $('number').value = ''; $('origin').value = ''; $('description').value = ''; $('pdf').value = '';
       updatePreview();
       loadList();
-    } else if (r.status === 401) { show('login'); }
-    else { flash($('msg'), 'Upload failed: ' + (data.error || r.status) + (data.message ? ', ' + data.message : ''), 'err'); }
+    } else if (status === 401) { show('login'); }
+    else { flash($('msg'), status === 415 ? 'That file is not a PDF.' : 'Upload failed: ' + (data.error || status), 'err'); }
   } catch (e) {
     flash($('msg'), 'Upload failed: ' + e.message, 'err');
   } finally { btn.disabled = false; btn.textContent = 'Upload & Publish'; }
@@ -382,16 +395,18 @@ async function upload() {
 
 async function doLogin() {
   const pw = $('pw').value;
-  const { status } = await postAdmin({ action:'login', password: pw });
+  const { status, data } = await postAdmin({ action:'login', password: pw });
   if (status === 200) { $('pw').value = ''; show('admin'); loadList(); loadArticleList(); loadStudies(); loadTeam(); loadLeadership(); loadContact(); loadTheme(); loadImages(); loadText(); }
-  else { flash($('login-msg'), 'Incorrect password.', 'err'); }
+  else if (status === 429) { flash($('login-msg'), 'Too many wrong passwords. Please wait ' + (data.minutes || 15) + ' minutes and try again.', 'err'); }
+  else if (status === 401) { flash($('login-msg'), 'Incorrect password.', 'err'); }
+  else { flash($('login-msg'), 'The login service is not responding. Please try again in a minute.', 'err'); }
 }
 
 let adminArticles = {};
 async function loadArticleList() {
   const el = $('art-list');
   try {
-    const r = await fetch(API_LIST_ART, { cache:'no-store' });
+    const r = await fetch(API_LIST_ART, { cache:'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const items = await r.json();
     $('art-count').textContent = items.length;
     adminArticles = {};
@@ -493,7 +508,7 @@ function renderStudies() {
 }
 async function loadStudies() {
   try {
-    const r = await fetch('/api/content', { cache:'no-store' }); const c = await r.json();
+    const c = await getContent();
     hiddenStudies = (c && c.studies && Array.isArray(c.studies.hidden)) ? c.studies.hidden.slice() : [];
   } catch (e) { hiddenStudies = []; }
   renderStudies();
@@ -521,8 +536,7 @@ const SEED_TEAM = [
 function seedTeam() { return SEED_TEAM.map((m, i) => ({ id:'seed'+i, name:m.name, title:m.title, photo:m.photo, order:i })); }
 async function loadTeam() {
   try {
-    const r = await fetch('/api/content', { cache:'no-store' });
-    const c = await r.json();
+    const c = await getContent();
     teamArr = (c && Array.isArray(c.team) && c.team.length) ? c.team.slice() : seedTeam();
   } catch (e) { teamArr = seedTeam(); }
   renderTeamAdmin();
@@ -548,8 +562,23 @@ function renderTeamAdmin() {
   el.querySelectorAll('button[data-rem]').forEach(b => b.addEventListener('click', () => { if (confirm('Remove this member?')) { teamArr.splice(+b.getAttribute('data-rem'), 1); reindexTeam(); renderTeamAdmin(); } }));
   el.querySelectorAll('button[data-photo]').forEach(b => b.addEventListener('click', () => { photoEditIdx = +b.getAttribute('data-photo'); $('tm-rowphoto').click(); }));
 }
+// Phone photos are far bigger than a web page needs (and than the upload limit): scale to 2000px first.
+async function shrinkImage(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation:'from-image' }); }
+  catch (e) { throw new Error('this picture format is not supported, please use JPG, PNG or WebP'); }
+  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  if (scale === 1 && file.size < 1024 * 1024) return file;
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  // WebP keeps the transparency of logos; browsers that cannot write it return PNG, so photos fall back to JPEG
+  const as = (type) => new Promise(ok => cv.toBlob(ok, type, 0.85));
+  let out = await as('image/webp');
+  if (out.type !== 'image/webp' && file.type !== 'image/png') out = await as('image/jpeg');
+  return new File([out], 'image', { type: out.type });
+}
 async function uploadImage(file) {
-  const fd = new FormData(); fd.append('image', file);
+  const fd = new FormData(); fd.append('image', await shrinkImage(file));
   const r = await fetch('/api/upload-image', { method:'POST', body: fd });
   const d = await r.json().catch(() => ({}));
   if (r.status !== 200) throw new Error(d.error || ('HTTP ' + r.status));
@@ -605,7 +634,7 @@ function fillLead() {
 async function loadLeadership() {
   const d = leadDefaults();
   try {
-    const r = await fetch('/api/content', { cache:'no-store' }); const c = await r.json();
+    const c = await getContent();
     const L = c && c.leadership;
     if (L && typeof L === 'object') {
       leadObj = { name: L.name || d.name, photo: L.photo || d.photo,
@@ -644,7 +673,7 @@ function fillTheme(th) {
 }
 async function loadTheme() {
   let th = THEME_DEFAULT;
-  try { const r = await fetch('/api/content', { cache:'no-store' }); const c = await r.json(); if (c && c.theme && typeof c.theme === 'object') th = c.theme; } catch (e) {}
+  try { const c = await getContent(); if (c && c.theme && typeof c.theme === 'object') th = c.theme; } catch (e) {}
   fillTheme(th);
 }
 function readTheme() {
@@ -668,7 +697,7 @@ const CONTACT_DEFAULT = { address:'Mallah Center, Block C, 2nd Floor, Jal El Dib
 async function loadContact() {
   let ct = CONTACT_DEFAULT;
   try {
-    const r = await fetch('/api/content', { cache:'no-store' }); const c = await r.json();
+    const c = await getContent();
     if (c && c.contact && typeof c.contact === 'object') {
       const cc = c.contact;
       ct = {
@@ -782,7 +811,7 @@ function renderImages() {
   el.querySelectorAll('button[data-imgreset]').forEach(b => b.addEventListener('click', () => { delete imgOverrides[IMG_REGISTRY[+b.getAttribute('data-imgreset')].key]; renderImages(); flash($('img-msg'), 'Reset to the default picture. Click Save pictures.', 'ok'); }));
 }
 async function loadImages() {
-  try { const r = await fetch('/api/content', { cache:'no-store' }); const c = await r.json(); imgOverrides = (c && c.images && typeof c.images === 'object' && !Array.isArray(c.images)) ? c.images : {}; }
+  try { const c = await getContent(); imgOverrides = (c && c.images && typeof c.images === 'object' && !Array.isArray(c.images)) ? c.images : {}; }
   catch (e) { imgOverrides = {}; }
   renderImages();
 }
@@ -845,7 +874,7 @@ function renderTextSearch(q) {
 async function loadText() {
   fillGroupSelect();
   try {
-    const r = await fetch('/api/content', { cache:'no-store' }); const c = await r.json();
+    const c = await getContent();
     const t = (c && c.text) || {};
     textCur = { en: Object.assign({}, t.en), fr: Object.assign({}, t.fr), ar: Object.assign({}, t.ar) };
   } catch (e) { textCur = { en:{}, fr:{}, ar:{} }; }
