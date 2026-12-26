@@ -5,10 +5,14 @@
   "type": "module",
   "description": "ESO Auditors & Consultants website + decrees admin (Vercel serverless functions).",
   "scripts": {
-    "build": "node scripts/build-static.mjs"
+    "build": "node scripts/build-static.mjs",
+    "test": "node tests/run.mjs"
   },
   "dependencies": {
     "busboy": "^1.6.0",
     "node-html-parser": "^6.1.13"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

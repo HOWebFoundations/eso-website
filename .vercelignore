@@ -4,3 +4,4 @@ dist
 *.log
 dist_server.mjs
 scripts/.cms-mock.json
+tests
